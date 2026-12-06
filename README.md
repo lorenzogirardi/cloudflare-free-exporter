@@ -22,6 +22,15 @@ This exporter uses the datasets the free plan does serve, and nothing else:
 > **1-minute buckets with 32 days of retention**. What Free really loses is
 > `httpRequests1mGroups`, origin latency, bot scoring, ASN/colo breakdowns and raw logs.
 
+## Container image
+
+`Dockerfile` builds on the `lg-python` distroless image ([ACT-lg-baseimg](https://github.com/lorenzogirardi/ACT-lg-baseimg)): no shell, no package manager, no curl, uid 65532. The exporter is standard library only, so the application is copied straight onto the base and an import check runs at build time. Fixes for CPython, glibc, OpenSSL and the CA bundle come from a new `lg-python`, not from this repository. Health is checked by the Kubernetes probes (`/healthz`, `/readyz`); the image has no `curl` for a `HEALTHCHECK`.
+
+```bash
+docker build -t cloudflare-free-exporter:dev .
+docker run --rm --read-only --cap-drop ALL -e CF_API_TOKEN=... -p 8080:8080 cloudflare-free-exporter:dev
+```
+
 ## Metrics
 
 ```
